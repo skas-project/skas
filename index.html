@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173c32"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="RetailDesk"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/icon-192.png"><meta name="description" content="RetailDesk V2 — general retail shop management">
+<title>RetailDesk V2 — Retail Management</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="#"><span class="brand-logo">R</span><span><b>RetailDesk</b><small>RETAIL MANAGEMENT</small></span></a>
+  <div class="shop-label">WORKSPACE</div>
+  <nav id="nav">
+    <button class="nav-item active" data-page="dashboard"><i>▦</i>Dashboard</button>
+    <button class="nav-item" data-page="pos"><i>▣</i>Billing / POS</button>
+    <button class="nav-item" data-page="products"><i>▤</i>Products & Stock</button>
+    <button class="nav-item" data-page="purchases"><i>⇩</i>Purchases</button>
+    <button class="nav-item" data-page="customers"><i>♙</i>Customers</button>
+    <button class="nav-item" data-page="suppliers"><i>♧</i>Suppliers</button>
+    <button class="nav-item" data-page="balances"><i>₹</i>Customer balances</button>
+    <button class="nav-item" data-page="stocktake"><i>▣</i>Stock adjustment</button>
+    <button class="nav-item" data-page="returns"><i>↩</i>Sales & purchase returns</button>
+    <button class="nav-item" data-page="expenses"><i>₹</i>Expenses</button>
+    <button class="nav-item" data-page="reports"><i>▥</i>Reports</button>
+    <button class="nav-item" data-page="advanced"><i>⌁</i>Advanced profit</button>
+    <button class="nav-item" data-page="users" data-admin="true"><i>♙</i>Staff & Access</button>
+    <button class="nav-item" data-page="settings" data-admin="true"><i>⚙</i>Settings</button>
+  </nav>
+  <div class="sidebar-foot"><span class="online-dot"></span><span id="storage-status">Local demo storage</span></div>
+</aside>
+<div class="mobile-nav-backdrop" id="mobile-nav-backdrop" aria-hidden="true"></div>
+<main class="main-area">
+<header class="topbar"><button class="mobile-menu" id="mobile-menu">☰</button><div><div class="crumb">GENERAL RETAIL / WORKSPACE</div><h1 id="page-heading">Dashboard</h1></div><div class="topbar-right"><span class="date-chip" id="today"></span><div class="user-chip"><span class="avatar" id="user-avatar">A</span><span><b id="user-name">Admin</b><small id="user-role">Administrator</small></span></div><button class="btn btn-light btn-small" id="install-app" hidden>Install app</button><button class="btn btn-light btn-small" id="logout">Sign out</button></div></header>
+<div class="page-wrap">
+<section class="page active" id="page-dashboard">
+  <div class="hero"><div><span class="hero-kicker">STORE OVERVIEW</span><h2>Welcome back, <span id="welcome-name">Admin</span>.</h2><p>Here is your business snapshot for today.</p></div><button class="btn btn-white" data-open-page="pos">＋ Create new bill</button></div>
+  <div class="metric-grid">
+    <article class="metric"><div class="metric-top"><span>Today's sales</span><span class="metric-icon">↗</span></div><strong id="m-sales">₹0.00</strong><small id="m-sales-count">0 bills today</small></article>
+    <article class="metric"><div class="metric-top"><span>Gross profit today*</span><span class="metric-icon">⌁</span></div><strong id="m-profit">₹0.00</strong><small>Sales less recorded cost of goods</small></article>
+    <article class="metric"><div class="metric-top"><span>Products in catalogue</span><span class="metric-icon">▤</span></div><strong id="m-products">0</strong><small id="m-stock-units">0 units in stock</small></article>
+    <article class="metric metric-warn"><div class="metric-top"><span>Low-stock products</span><span class="metric-icon">!</span></div><strong id="m-low">0</strong><small>At or below reorder level</small></article>
+  </div>
+  <div class="dashboard-grid"><article class="panel"><div class="panel-head"><div><h3>Recent bills</h3><p>Latest completed sales</p></div><button class="link-btn" data-open-page="reports">View reports →</button></div><div class="table-scroll"><table><thead><tr><th>INVOICE</th><th>TIME</th><th>CUSTOMER</th><th>PAYMENT</th><th>TOTAL</th></tr></thead><tbody id="dash-bills"></tbody></table></div></article>
+  <article class="panel"><div class="panel-head"><div><h3>Stock alerts</h3><p>Restock these products</p></div><button class="link-btn" data-open-page="products">View stock →</button></div><div id="dash-alerts" class="alert-list"></div></article></div>
+  <p class="footnote">*Gross profit is an estimate based on the current product cost price. This is not an audited accounting or tax report.</p>
+</section>
+
+<section class="page" id="page-pos">
+  <div class="page-title-row"><div><h2>Point of sale</h2><p>Create a customer bill and record payment.</p></div><span class="tag">GST not enabled · INR</span></div>
+  <div class="pos-layout"><div class="panel pos-products"><div class="panel-head"><div><h3>Choose products</h3><p>Add items to the current bill</p></div></div><input id="pos-search" class="search" placeholder="Search by product name or SKU…"><div id="pos-product-grid" class="product-grid"></div></div>
+  <div class="panel cart-panel"><div class="panel-head"><div><h3>Current bill</h3><p id="cart-count">0 items</p></div><button class="link-btn" id="clear-cart">Clear</button></div><label>Bill date<input id="bill-date" type="date" required></label><label>Customer<select id="pos-customer"></select></label><div id="pos-previous-balance" class="notice">Previous outstanding balance: ₹0.00</div><div id="cart-lines" class="cart-lines"><div class="empty">Select a product to begin.</div></div><div class="bill-summary"><div><span>Subtotal</span><b id="cart-subtotal">₹0.00</b></div><div><span>Discount (₹)</span><input type="number" min="0" step=".01" id="bill-discount" value="0"></div><div class="grand-total"><span>Grand total</span><strong id="cart-total">₹0.00</strong></div></div><label>Payment method<select id="payment-method"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank transfer</option><option>Credit / Due</option></select></label><label>Amount received (₹)<input type="number" min="0" step=".01" id="amount-paid" value="0"></label><button class="btn btn-primary btn-block" id="complete-sale">Complete sale & print bill</button><p class="micro-note">No GST is calculated or displayed. Configure your shop details in Settings for invoice printing.</p></div></div>
+</section>
+
+<section class="page" id="page-products">
+  <div class="page-title-row"><div><h2>Products & stock</h2><p>Manage selling prices, purchase costs and reorder levels.</p></div><button class="btn btn-primary" id="new-product">＋ Add product</button></div>
+  <div class="panel"><div class="table-toolbar"><input class="search" id="product-search" placeholder="Search name, SKU or category…"><span class="muted" id="product-count"></span></div><div class="table-scroll"><table><thead><tr><th>DATE ADDED</th><th>PRODUCT</th><th>SKU</th><th>CATEGORY</th><th>SELL PRICE</th><th>COST</th><th>STOCK</th><th>REORDER</th><th>ACTIONS</th></tr></thead><tbody id="products-table"></tbody></table></div></div>
+</section>
+
+<section class="page" id="page-purchases">
+  <div class="page-title-row"><div><h2>Purchases</h2><p>Record stock received from suppliers.</p></div><button class="btn btn-primary" id="new-purchase">＋ Record purchase</button></div>
+  <div class="metric-grid compact"><article class="metric"><span class="muted">Purchase entries</span><strong id="purchase-count">0</strong></article><article class="metric"><span class="muted">Total purchase value</span><strong id="purchase-value">₹0.00</strong></article></div>
+  <div class="panel"><div class="table-scroll"><table><thead><tr><th>REFERENCE</th><th>DATE</th><th>SUPPLIER</th><th>ITEMS</th><th>AMOUNT</th><th>NOTES</th></tr></thead><tbody id="purchases-table"></tbody></table></div></div>
+</section>
+
+<section class="page" id="page-customers">
+  <div class="page-title-row"><div><h2>Customers</h2><p>Maintain customer contact and sales history.</p></div><button class="btn btn-primary" id="new-customer">＋ Add customer</button></div>
+  <div class="panel"><div class="table-toolbar"><input class="search" id="customer-search" placeholder="Search customers…"><span class="muted" id="customer-count"></span></div><div class="table-scroll"><table><thead><tr><th>DATE ADDED</th><th>CUSTOMER</th><th>PHONE</th><th>EMAIL</th><th>BILLS</th><th>TOTAL PURCHASES</th><th>ACTIONS</th></tr></thead><tbody id="customers-table"></tbody></table></div></div>
+</section>
+
+<section class="page" id="page-suppliers">
+  <div class="page-title-row"><div><h2>Suppliers</h2><p>Keep supplier details for purchase tracking.</p></div><button class="btn btn-primary" id="new-supplier">＋ Add supplier</button></div>
+  <div class="panel"><div class="table-toolbar"><input class="search" id="supplier-search" placeholder="Search suppliers…"><span class="muted" id="supplier-count"></span></div><div class="table-scroll"><table><thead><tr><th>DATE ADDED</th><th>SUPPLIER</th><th>CONTACT PERSON</th><th>PHONE</th><th>EMAIL</th><th>ADDRESS</th><th>ACTIONS</th></tr></thead><tbody id="suppliers-table"></tbody></table></div></div>
+</section>
+
+<section class="page" id="page-balances">
+  <div class="page-title-row"><div><h2>Customer outstanding balances</h2><p>Track credit bills, collections and remaining balances.</p></div><button class="btn btn-primary" id="new-collection">＋ Collect payment</button></div>
+  <div class="metric-grid compact"><article class="metric"><span class="muted">Total outstanding</span><strong id="balance-outstanding">₹0.00</strong></article><article class="metric"><span class="muted">Payments collected</span><strong id="balance-collected">₹0.00</strong></article></div>
+  <div class="panel"><div class="table-toolbar"><input class="search" id="balance-search" placeholder="Search customer…"><span class="muted" id="balance-count"></span></div><div class="table-scroll"><table><thead><tr><th>CUSTOMER</th><th>PHONE</th><th>BILLS</th><th>OPENING BALANCE</th><th>BILLED</th><th>COLLECTED</th><th>OUTSTANDING</th><th>ACTION</th></tr></thead><tbody id="balances-table"></tbody></table></div></div>
+  <div class="panel"><div class="panel-head"><div><h3>Recent collections</h3><p>Customer payments received</p></div></div><div class="table-scroll"><table><thead><tr><th>DATE</th><th>CUSTOMER</th><th>MODE</th><th>REFERENCE</th><th>AMOUNT</th></tr></thead><tbody id="collections-table"></tbody></table></div></div>
+</section>
+<section class="page" id="page-stocktake">
+  <div class="page-title-row"><div><h2>Stock adjustment & stocktake</h2><p>Correct stock after counting, damage, loss or opening balance changes.</p></div><button class="btn btn-primary" id="new-adjustment">＋ Adjust stock</button></div>
+  <div class="metric-grid compact"><article class="metric"><span class="muted">Total units on hand</span><strong id="stocktake-units">0</strong></article><article class="metric"><span class="muted">Adjustment entries</span><strong id="adjustment-count">0</strong></article></div>
+  <div class="panel"><div class="panel-head"><div><h3>Physical stocktake</h3><p>Enter counted quantities; differences are logged as adjustments.</p></div><label class="stocktake-date-label">Stocktake date<input id="stocktake-date" type="date" required></label><button class="btn btn-primary btn-small" id="save-stocktake">Save counted stock</button></div><div class="table-scroll"><table><thead><tr><th>PRODUCT</th><th>SKU</th><th>SYSTEM QTY</th><th>COUNTED QTY</th><th>DIFFERENCE</th></tr></thead><tbody id="stocktake-table"></tbody></table></div></div>
+  <div class="panel"><div class="panel-head"><div><h3>Adjustment history</h3><p>All manual and stocktake changes</p></div></div><div class="table-scroll"><table><thead><tr><th>DATE</th><th>PRODUCT</th><th>TYPE</th><th>CHANGE</th><th>REASON</th></tr></thead><tbody id="adjustments-table"></tbody></table></div></div>
+</section>
+<section class="page" id="page-returns">
+  <div class="page-title-row"><div><h2>Sales & purchase returns</h2><p>Record customer returns and supplier purchase returns.</p></div><div class="button-row"><button class="btn btn-secondary" id="new-purchase-return">＋ Purchase return</button><button class="btn btn-primary" id="new-sales-return">＋ Sales return</button></div></div>
+  <div class="metric-grid compact"><article class="metric"><span class="muted">Sales returns</span><strong id="sales-return-total">₹0.00</strong></article><article class="metric"><span class="muted">Purchase returns</span><strong id="purchase-return-total">₹0.00</strong></article></div>
+  <div class="panel"><div class="panel-head"><div><h3>Sales return history</h3><p>Returned items and refund / credit values</p></div></div><div class="table-scroll"><table><thead><tr><th>DATE</th><th>RETURN ID</th><th>INVOICE</th><th>CUSTOMER</th><th>ITEM</th><th>QTY</th><th>VALUE</th><th>STOCK</th></tr></thead><tbody id="sales-returns-table"></tbody></table></div></div>
+  <div class="panel"><div class="panel-head"><div><h3>Purchase return history</h3><p>Items returned to suppliers</p></div></div><div class="table-scroll"><table><thead><tr><th>DATE</th><th>RETURN ID</th><th>SUPPLIER</th><th>ITEM</th><th>QTY</th><th>VALUE</th><th>REASON</th></tr></thead><tbody id="purchase-returns-table"></tbody></table></div></div>
+</section>
+<section class="page" id="page-expenses">
+  <div class="page-title-row"><div><h2>Expenses</h2><p>Record rent, utilities, wages and other operating costs.</p></div><button class="btn btn-primary" id="new-expense">＋ Add expense</button></div>
+  <div class="metric-grid compact"><article class="metric"><span class="muted">Recorded expenses</span><strong id="expense-count">0</strong></article><article class="metric"><span class="muted">Total expenses</span><strong id="expense-value">₹0.00</strong></article></div>
+  <div class="panel"><div class="table-scroll"><table><thead><tr><th>DATE</th><th>CATEGORY</th><th>DESCRIPTION</th><th>PAYMENT</th><th>AMOUNT</th><th>ACTIONS</th></tr></thead><tbody id="expenses-table"></tbody></table></div></div>
+</section>
+
+<section class="page" id="page-reports">
+  <div class="page-title-row"><div><h2>Business reports</h2><p>Review sales, purchases, expenses and estimated profit.</p></div><div class="button-row"><button class="btn btn-secondary" data-open-page="advanced">Advanced profit →</button><button class="btn btn-secondary" id="export-report">↓ Export CSV</button></div></div>
+  <div class="panel report-filter"><label>Report period<select id="report-period"><option value="today">Today</option><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="month">This month</option><option value="all">All time</option></select></label></div>
+  <div class="metric-grid"><article class="metric"><span class="muted">Sales revenue</span><strong id="r-sales">₹0.00</strong></article><article class="metric"><span class="muted">Cost of goods sold*</span><strong id="r-cogs">₹0.00</strong></article><article class="metric"><span class="muted">Gross profit*</span><strong id="r-gross">₹0.00</strong></article><article class="metric"><span class="muted">Operating expenses</span><strong id="r-expenses">₹0.00</strong></article></div>
+  <div class="dashboard-grid"><article class="panel"><div class="panel-head"><div><h3>Sales by day</h3><p>Revenue during selected period</p></div></div><div id="sales-chart" class="bar-chart"></div></article><article class="panel"><div class="panel-head"><div><h3>Business summary</h3><p>Selected period totals</p></div></div><div id="report-summary" class="summary-list"></div></article></div>
+  <p class="footnote">*Estimates use the product's current cost price and do not include stock valuation adjustments, returns, taxes or other accounting entries. This application is not a substitute for professional accounting or tax advice.</p>
+</section>
+
+<section class="page" id="page-advanced">
+  <div class="page-title-row"><div><h2>Advanced profit reports</h2><p>Product margins, return impact, collections and net operating result.</p></div><button class="btn btn-secondary" id="export-advanced">↓ Export detail CSV</button></div>
+  <div class="panel report-filter"><label>Report period<select id="advanced-period"><option value="today">Today</option><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="month">This month</option><option value="all">All time</option></select></label></div>
+  <div class="metric-grid"><article class="metric"><span class="muted">Net sales after returns</span><strong id="a-net-sales">₹0.00</strong></article><article class="metric"><span class="muted">Estimated gross profit</span><strong id="a-gross">₹0.00</strong></article><article class="metric"><span class="muted">Return value</span><strong id="a-returns">₹0.00</strong></article><article class="metric"><span class="muted">Net after expenses</span><strong id="a-net">₹0.00</strong></article></div>
+  <div class="dashboard-grid"><article class="panel"><div class="panel-head"><div><h3>Product profitability</h3><p>Sales less estimated cost and returned quantities</p></div></div><div class="table-scroll"><table><thead><tr><th>PRODUCT</th><th>QTY SOLD</th><th>NET REVENUE</th><th>EST. COST</th><th>GROSS PROFIT</th><th>MARGIN</th></tr></thead><tbody id="profit-products"></tbody></table></div></article>
+  <article class="panel"><div class="panel-head"><div><h3>Profit bridge</h3><p>Selected reporting period</p></div></div><div id="profit-bridge" class="summary-list"></div></article></div>
+</section>
+<section class="page" id="page-users">
+  <div class="page-title-row"><div><h2>Staff & access</h2><p>Manage local demo accounts and role-based screen access.</p></div><button class="btn btn-primary" id="new-user">＋ Add staff user</button></div>
+  <div class="notice">Security limitation: this starter stores user records in the browser / Google Sheet and does not provide secure server-side authentication. Do not use it as a security boundary for a public production deployment.</div>
+  <div class="panel"><div class="table-scroll"><table><thead><tr><th>ENTRY DATE</th><th>NAME</th><th>USERNAME</th><th>ROLE</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="users-table"></tbody></table></div></div>
+</section>
+
+<section class="page" id="page-settings">
+  <div class="page-title-row"><div><h2>Settings</h2><p>Store details, data connection and backup tools.</p></div></div>
+  <div class="panel settings-card"><h3>Shop details</h3><div class="form-grid"><label>Shop name<input id="shop-name" placeholder="My Retail Shop"></label><label>Phone<input id="shop-phone" placeholder="+91…"></label><label>Address<textarea id="shop-address" rows="2"></textarea></label><label>Invoice footer<input id="shop-footer" placeholder="Thank you for shopping with us"></label></div><button class="btn btn-primary" id="save-shop">Save shop details</button></div>
+  <div class="panel settings-card"><h3>Google Sheets connection</h3><p class="muted">Paste the deployed Apps Script Web App URL. When connected, app data is loaded and saved in Google Sheets.</p><label>Apps Script Web App URL<input id="api-url" placeholder="https://script.google.com/macros/s/.../exec"></label><div class="button-row"><button class="btn btn-primary" id="save-api">Connect / test</button><button class="btn btn-secondary" id="local-mode">Use local browser storage</button></div><p id="api-message" class="micro-note"></p></div>
+  <div class="panel settings-card"><h3>Backup & restore</h3><p class="muted">Download a JSON backup of the data currently loaded in this app.</p><div class="button-row"><button class="btn btn-secondary" id="backup-data">↓ Download backup</button><label class="file-label">Import backup<input type="file" id="restore-file" accept="application/json"></label><button class="btn btn-primary" id="setup-daily-backup">Enable daily Google Drive backup</button></div><p id="backup-status" class="micro-note">Daily backup is not configured.</p></div>
+  <div class="notice">This version is configured for a non-GST-registered general retail shop. It does not calculate GST or generate GST tax invoices. Confirm your registration and invoicing obligations with a qualified tax professional if your circumstances change.</div>
+</section>
+</div>
+</main>
+</div>
+
+<dialog class="modal" id="entity-modal"><form id="entity-form"><div class="modal-head"><div><div class="eyebrow" id="entity-kicker">RECORD</div><h2 id="entity-title">Add record</h2></div><button type="button" class="x-btn" data-dismiss="entity-modal">×</button></div><div id="entity-fields"></div><div class="modal-actions"><button type="button" class="btn btn-secondary" data-dismiss="entity-modal">Cancel</button><button class="btn btn-primary" type="submit">Save record</button></div></form></dialog>
+<dialog class="modal" id="purchase-modal"><form id="purchase-form"><div class="modal-head"><div><div class="eyebrow">INVENTORY</div><h2>Record purchase</h2></div><button type="button" class="x-btn" data-dismiss="purchase-modal">×</button></div><label>Supplier<select id="buy-supplier"></select></label><label>Product<select id="buy-product"></select></label><div class="form-grid"><label>Quantity received<input id="buy-qty" type="number" min="1" step="1" value="1" required></label><label>Unit cost (₹)<input id="buy-cost" type="number" min="0" step=".01" required></label></div><label>Purchase date<input id="purchase-date" type="date" required></label><label>Reference / notes<input id="buy-note" placeholder="Invoice number or note"></label><div class="modal-actions"><button type="button" class="btn btn-secondary" data-dismiss="purchase-modal">Cancel</button><button class="btn btn-primary">Save purchase</button></div></form></dialog>
+<dialog class="modal" id="collection-modal"><form id="collection-form"><div class="modal-head"><div><div class="eyebrow">CUSTOMER ACCOUNT</div><h2>Collect payment</h2></div><button type="button" class="x-btn" data-dismiss="collection-modal">×</button></div><label>Collection date<input id="collection-date" type="date" required></label><label>Customer<select id="collection-customer" required></select></label><div id="collection-balance" class="notice">Outstanding: ₹0.00</div><div class="form-grid"><label>Amount received (₹)<input id="collection-amount" type="number" min=".01" step=".01" required></label><label>Payment method<select id="collection-method"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank transfer</option></select></label></div><label>Reference / note<input id="collection-note" placeholder="UPI reference or receipt note"></label><div class="modal-actions"><button type="button" class="btn btn-secondary" data-dismiss="collection-modal">Cancel</button><button class="btn btn-primary">Save collection</button></div></form></dialog>
+<dialog class="modal" id="adjust-modal"><form id="adjust-form"><div class="modal-head"><div><div class="eyebrow">INVENTORY</div><h2>Adjust stock</h2></div><button type="button" class="x-btn" data-dismiss="adjust-modal">×</button></div><label>Adjustment date<input id="adjust-date" type="date" required></label><label>Product<select id="adjust-product"></select></label><div class="form-grid"><label>Adjustment type<select id="adjust-type"><option value="add">Add stock</option><option value="remove">Remove stock</option><option value="set">Set exact quantity</option></select></label><label>Quantity<input id="adjust-qty" type="number" min="0" step="1" required></label></div><label>Reason<input id="adjust-reason" required placeholder="Damaged, lost, opening stock, correction…"></label><div class="modal-actions"><button type="button" class="btn btn-secondary" data-dismiss="adjust-modal">Cancel</button><button class="btn btn-primary">Save adjustment</button></div></form></dialog>
+<dialog class="modal" id="sales-return-modal"><form id="sales-return-form"><div class="modal-head"><div><div class="eyebrow">CUSTOMER RETURN</div><h2>Record sales return</h2></div><button type="button" class="x-btn" data-dismiss="sales-return-modal">×</button></div><label>Return date<input id="sales-return-date" type="date" required></label><label>Original invoice<select id="return-invoice" required></select></label><label>Invoice item<select id="return-line" required></select></label><div class="form-grid"><label>Return quantity<input id="return-qty" type="number" min="1" step="1" value="1" required></label><label>Stock disposition<select id="return-stock"><option value="restock">Return to sellable stock</option><option value="damaged">Damaged / do not restock</option></select></label></div><label>Reason<input id="return-reason" required placeholder="Reason for return"></label><div class="notice" id="return-preview">Return value: ₹0.00</div><div class="modal-actions"><button type="button" class="btn btn-secondary" data-dismiss="sales-return-modal">Cancel</button><button class="btn btn-primary">Save sales return</button></div></form></dialog>
+<dialog class="modal" id="purchase-return-modal"><form id="purchase-return-form"><div class="modal-head"><div><div class="eyebrow">SUPPLIER RETURN</div><h2>Record purchase return</h2></div><button type="button" class="x-btn" data-dismiss="purchase-return-modal">×</button></div><label>Return date<input id="purchase-return-date" type="date" required></label><label>Original purchase<select id="purchase-return-source" required></select></label><div class="form-grid"><label>Return quantity<input id="purchase-return-qty" type="number" min="1" step="1" value="1" required></label><label>Unit cost (₹)<input id="purchase-return-cost" type="number" min="0" step=".01" required></label></div><label>Reason<input id="purchase-return-reason" required placeholder="Damaged, wrong item, excess…"></label><div class="modal-actions"><button type="button" class="btn btn-secondary" data-dismiss="purchase-return-modal">Cancel</button><button class="btn btn-primary">Save purchase return</button></div></form></dialog>
+<dialog class="modal" id="login-modal"><form id="login-form"><div class="login-brand"><span class="brand-logo">R</span><h2>Welcome to RetailDesk</h2><p>Sign in to manage your store.</p></div><label>Username<input id="login-user" value="admin" required autocomplete="username"></label><label>Password<input id="login-pass" type="password" value="admin123" required autocomplete="current-password"></label><p class="micro-note">Demo sign-in: admin / admin123. Change this before sharing the demo. This is not secure production authentication.</p><button class="btn btn-primary btn-block">Sign in</button></form></dialog>
+<div id="toast" class="toast" role="status"></div>
+<script src="app.js"></script>
+</body></html>
